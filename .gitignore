@@ -1,0 +1,8 @@
+.env*
+!.env.example
+.vercel
+.next
+node_modules
+.codex
+*.zip
+generated_images
