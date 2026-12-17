@@ -18,7 +18,8 @@ for (const width of [1440, 390, 320]) {
     "terms",
     "privacy",
     "rules",
-    ...Array.from({ length: 8 }, (_, i) => "businesses/sample" + i),
+    "pay",
+    ...Array.from({ length: 25 }, (_, i) => "businesses/sample" + i),
   ]) {
     const r = await page.goto(
       (process.env.TEST_ORIGIN || "http://127.0.0.1:3001") + "/" + path,
@@ -43,7 +44,7 @@ for (const width of [1440, 390, 320]) {
       await page.locator("select").selectOption("Fashion");
       await page.locator(".search button").click();
       await page.waitForURL("**/businesses?**");
-      assert.equal(await page.locator(".card").count(), 1);
+      assert.equal(await page.locator(".card").count(), 3);
     }
     if (path === "advertise") {
       await page.locator("fieldset .actions button").click();
@@ -53,6 +54,11 @@ for (const width of [1440, 390, 320]) {
       for (let i = 0; i < 3; i++)
         await page.getByRole("button", { name: "Continue" }).click();
       await page.locator("#preview").waitFor({ timeout: 3000 });
+    }
+    if (path === "pay") {
+      assert.equal(await page.locator("fieldset input:not([type=radio]):enabled").count(), 0);
+      await page.getByRole("button", { name: "Pay" }).click();
+      await page.getByText("You have not been charged").waitFor();
     }
     if (path === "contact")
       for (const el of await page.locator("summary").all()) await el.click();
