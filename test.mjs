@@ -46,11 +46,12 @@ for (const width of [1440, 390, 320]) {
       assert.equal(await page.locator(".card").count(), 1);
     }
     if (path === "advertise") {
-      await page.locator("fieldset button").click();
-      assert.ok(await page.locator(":invalid").count());
+      await page.locator("fieldset .actions button").click();
+      assert.ok(await page.getByRole("alert").filter({ hasText: "Please" }).count());
       for (const name of ["name", "description", "location"])
         await page.locator("[name=" + name + "]").fill("Test preview");
-      await page.locator("fieldset button").click();
+      for (let i = 0; i < 3; i++)
+        await page.getByRole("button", { name: "Continue" }).click();
       await page.locator("#preview").waitFor({ timeout: 3000 });
     }
     if (path === "contact")
