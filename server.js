@@ -11,7 +11,12 @@ export const db =
   url && key
     ? createClient(url, key, { auth: { persistSession: false } })
     : null;
-export const enabled = !!(db && anon && admin);
+export const enabled = !!(
+  process.env.ENABLE_PAID_ADVERTS === "true" &&
+  db &&
+  anon &&
+  admin
+);
 export const test = !!(
   enabled &&
   pay?.startsWith("sk_test_") &&

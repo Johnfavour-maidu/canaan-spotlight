@@ -117,8 +117,76 @@ function Fields({ categories, a = {} }) {
     </>
   );
 }
+function Preview({ categories }) {
+  const [listing, show] = useState(null);
+  return (
+    <>
+      <h2>Preview a sample listing</h2>
+      <p>
+        This is a non-commercial demo. Use fictional details. Your preview stays
+        on this device and disappears when you leave the page. No payments or
+        publication.
+      </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = Object.fromEntries(new FormData(e.currentTarget));
+          if (listing?.photo) URL.revokeObjectURL(listing.photo);
+          show({
+            ...data,
+            photo: data.photo.size ? URL.createObjectURL(data.photo) : null,
+          });
+          requestAnimationFrame(() =>
+            document.getElementById("preview")?.focus(),
+          );
+        }}
+      >
+        <fieldset>
+          <label>
+            Business name
+            <input name="name" required maxLength={80} />
+          </label>
+          <label>
+            Category
+            <select name="category">
+              {categories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Description
+            <textarea name="description" required maxLength={800} />
+          </label>
+          <label>
+            Location
+            <input name="location" required maxLength={120} />
+          </label>
+          <Photo name="photo">Sample photo (optional)</Photo>
+          <button>Preview listing</button>
+        </fieldset>
+      </form>
+      {listing && (
+        <article id="preview" tabIndex={-1} className="max-w-lg break-words">
+          <b>Sample · {listing.category}</b>
+          {listing.photo && (
+            <img
+              src={listing.photo}
+              alt="Listing preview"
+              className="max-h-64 rounded-xl"
+            />
+          )}
+          <h3>{listing.name}</h3>
+          <p>{listing.description}</p>
+          {listing.location}
+        </article>
+      )}
+    </>
+  );
+}
 export function Advert({ settings, enabled, test, reference }) {
   const [method, choose] = useState("Pay on contact");
+  if (!enabled) return <Preview categories={settings.categories} />;
   return (
     <>
       <h2>₦1,000 for 30 days</h2>
@@ -208,6 +276,8 @@ export function Advert({ settings, enabled, test, reference }) {
   );
 }
 export function Admin({ manager, ads, settings: s, enabled }) {
+  if (!enabled)
+    return <p>Admin access is disabled in this non-commercial demo.</p>;
   if (!manager)
     return (
       <>

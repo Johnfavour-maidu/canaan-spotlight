@@ -1,4 +1,6 @@
 # Canaan Spotlight
+ 
+The default deployment is a non-commercial demo. It accepts no payments or real submissions. Keep ENABLE_PAID_ADVERTS unset on Hobby. The following service setup applies only on commercial-eligible hosting with ENABLE_PAID_ADVERTS=true.
 
 ## Local preview
 

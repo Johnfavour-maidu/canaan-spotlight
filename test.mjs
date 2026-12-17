@@ -20,7 +20,9 @@ for (const width of [1440, 390, 320]) {
     "rules",
     ...Array.from({ length: 8 }, (_, i) => "businesses/sample" + i),
   ]) {
-    const r = await page.goto("http://127.0.0.1:3001/" + path);
+    const r = await page.goto(
+      (process.env.TEST_ORIGIN || "http://127.0.0.1:3001") + "/" + path,
+    );
     assert.equal(r.status(), 200, path);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(
@@ -43,9 +45,13 @@ for (const width of [1440, 390, 320]) {
       await page.waitForURL("**/businesses?**");
       assert.equal(await page.locator(".card").count(), 1);
     }
-    if (path === "advertise" || path === "admin") {
+    if (path === "advertise") {
       await page.locator("fieldset button").click();
       assert.ok(await page.locator(":invalid").count());
+      for (const name of ["name", "description", "location"])
+        await page.locator("[name=" + name + "]").fill("Test preview");
+      await page.locator("fieldset button").click();
+      await page.locator("#preview").waitFor({ timeout: 3000 });
     }
     if (path === "contact")
       for (const el of await page.locator("summary").all()) await el.click();

@@ -224,7 +224,7 @@ export default function Site(props) {
           </nav>
           <a className="btn" href="/advertise">
             <Megaphone />
-            List Your Business
+            {props.enabled ? "List Your Business" : "Try a Listing"}
           </a>
           <button
             className="menu"
@@ -242,7 +242,7 @@ export default function Site(props) {
           <div className="wrap">
             <span className="tag">
               <MapPin />
-              Covenant University, Canaanland
+              Covenant University, Canaanland{!props.enabled && " · Demo"}
             </span>
             <h1>
               Get Your
@@ -269,7 +269,7 @@ export default function Site(props) {
               </a>
               <a className="btn outline" href="/advertise">
                 <Megaphone />
-                Advertise With Us
+                {props.enabled ? "Advertise With Us" : "Preview a Listing"}
               </a>
             </div>
           </div>
@@ -416,11 +416,15 @@ export default function Site(props) {
             {[
               [
                 "How much does an advert cost?",
-                "₦1,000 for 30 days. Renew manually by WhatsApp.",
+                props.enabled
+                  ? "₦1,000 for 30 days. Renew manually by WhatsApp."
+                  : "This demo accepts no payments.",
               ],
               [
                 "How do I get listed?",
-                "Complete the Advertise form. Our team checks your payment and reviews the advert before publication.",
+                props.enabled
+                  ? "Complete the Advertise form. Our team checks your payment and reviews the advert before publication."
+                  : "Try a local preview from the Advertise page. Public submissions are disabled.",
               ],
               ["What can I advertise?", rules],
               [
@@ -438,7 +442,15 @@ export default function Site(props) {
         {docs[page] && (
           <>
             <b>Draft for review</b>
-            <p>{docs[page]}</p>
+            <p>
+              {props.enabled
+                ? docs[page]
+                : page === "terms"
+                  ? "This non-commercial demonstration contains fictional listings. No orders, subscriptions or payments are accepted."
+                  : page === "privacy"
+                    ? "Listing previews stay in your browser. Search terms appear in the URL and may be logged by the hosting provider. WhatsApp handles chats when you follow a WhatsApp link."
+                    : rules}
+            </p>
             <a href="/contact">Contact us</a>
           </>
         )}
