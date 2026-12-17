@@ -65,7 +65,7 @@ const legal = {
   ],
   terms: [
     ["Using this site", "By using Canaan Spotlight you agree to these terms. The platform is independent and is not run or endorsed by Covenant University."],
-    ["Sample listings", "Listings marked Sample are fictional examples. Their prices and details are not offers, and their contact buttons are switched off."],
+    ["Demo listings", "Listings in demo mode are fictional examples. Their prices and details are not offers, and their contact buttons are switched off."],
     ["Fees and duration", "A listing costs ₦1,000 for 30 days and does not renew automatically. Online payment is not active yet, so this website takes no money."],
     ["Approval", "We check each advert before it appears. We may refuse or remove an advert that breaks the advertising rules."],
     ["Refunds", "This website takes no payments at present. Refund terms will be published here before online payment starts."],
