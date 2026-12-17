@@ -19,7 +19,8 @@ import {
 import { phone, chat, community } from "../settings.mjs";
 import { load } from "../server";
 import { Advert, Admin } from "../forms";
-import { Directory, SampleProfile, HomeExtras, DemoAdvert, DemoAdmin, About, Contact, Legal } from "../demo";
+import { Directory, SampleProfile, HomeExtras, DemoAdvert, DemoAdmin, About, Contact } from "../demo";
+import { Legal, Payment } from "../extras";
 export async function getServerSideProps({ params, res, req, query }) {
   res.setHeader("Cache-Control", "private,no-store");
   const [page = "", id, extra] = params.path || [];
@@ -53,6 +54,7 @@ const routes = {
   terms: "Terms of use",
   rules: "Advertising rules",
   admin: "Admin",
+  pay: "Payment",
 };
 const rules =
   "We prohibit alcohol, tobacco, drugs and medicines without proper approval, weapons, gambling, adult content, exam malpractice services, scams, counterfeit goods and anything against university rules.";
@@ -193,9 +195,6 @@ export default function Site(props) {
         <link rel="icon" href="/icon.webp" />
         <link rel="apple-touch-icon" href="/icon.webp" />
       </Head>
-      {!props.enabled && (
-        <div className="notice">Student project demo. No real orders or payments.</div>
-      )}
       <header>
         <div className="wrap row">
           {logo}
@@ -232,7 +231,7 @@ export default function Site(props) {
           <div className="wrap">
             <span className="tag">
               <MapPin />
-              Covenant University, Canaanland{!props.enabled && " · Demo"}
+              Covenant University, Canaanland
             </span>
             <h1>
               Get Your
@@ -343,6 +342,7 @@ export default function Site(props) {
           (props.enabled ? <Advert {...props} /> : <DemoAdvert {...props} />)}
         {page === "admin" &&
           (props.enabled ? <Admin {...props} /> : <DemoAdmin />)}
+        {page === "pay" && !props.enabled && <Payment />}
         {page === "about" && <About team={team} />}
         {page === "contact" && <Contact enabled={props.enabled} rules={rules} />}
         {docs[page] &&
