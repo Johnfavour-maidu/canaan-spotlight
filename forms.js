@@ -121,7 +121,7 @@ function Preview({ categories }) {
   const [listing, show] = useState(null);
   return (
     <>
-      <h2>Preview a sample listing</h2>
+      <h2>Preview a listing</h2>
       <p>
         This is a non-commercial demo. Use fictional details. Your preview stays
         on this device and disappears when you leave the page. No payments or
@@ -162,13 +162,13 @@ function Preview({ categories }) {
             Location
             <input name="location" required maxLength={120} />
           </label>
-          <Photo name="photo">Sample photo (optional)</Photo>
+          <Photo name="photo">Listing photo (optional)</Photo>
           <button>Preview listing</button>
         </fieldset>
       </form>
       {listing && (
         <article id="preview" tabIndex={-1} className="max-w-lg break-words">
-          <b>Sample · {listing.category}</b>
+          <b>{listing.category}</b>
           {listing.photo && (
             <img
               src={listing.photo}
@@ -302,7 +302,7 @@ export function Admin({ manager, ads, settings: s, enabled }) {
         <details key={a.id}>
           <summary>
             {a.name} ·{" "}
-            {a.sample ? "Sample" : a.paid ? "Paid" : "Payment pending"} ·{" "}
+            {a.sample ? "Demo" : a.paid ? "Paid" : "Payment pending"} ·{" "}
             {Date.parse(a.expires) < Date.now() ? "Expired" : a.status} ·{" "}
             {a.views} views · {a.clicks} WhatsApp clicks
           </summary>
@@ -330,7 +330,7 @@ export function Admin({ manager, ads, settings: s, enabled }) {
             </label>
             <label>
               <input type="checkbox" name="paid" defaultChecked={a.paid} />
-              {a.sample ? "Sample payment" : "I confirm real payment received"}
+              {a.sample ? "Demo payment" : "I confirm real payment received"}
             </label>
             <label>
               <input
