@@ -262,8 +262,8 @@ fieldset {
   width: 28px;
 }
 .cats :nth-child(1) span {
-  background: #ffeddf;
-  color: #ef641c;
+  background: #fff4cd;
+  color: var(--gold);
 }
 .cats :nth-child(3) span {
   background: #ffe5f1;
@@ -279,7 +279,7 @@ fieldset {
 }
 .cats :nth-child(6) span {
   background: #fff2ce;
-  color: #be7400;
+  color: #886700;
 }
 .cats :nth-child(7) span {
   background: #ececff;

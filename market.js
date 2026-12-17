@@ -392,12 +392,12 @@ function Categories({ categories, ads }) {
               key={c}
               style={{
                 "--tone": [
-                  "#e7651e",
+                  "var(--gold)",
                   "#ce4582",
                   "#914bd2",
                   "#2872c0",
                   "#08857e",
-                  "#bf810e",
+                  "#b58f00",
                   "#6056c8",
                   "#429550",
                 ][i],

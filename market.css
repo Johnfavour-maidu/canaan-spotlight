@@ -40,14 +40,13 @@ html {
 }
 :root {
   --purple: #101c35;
-  --gold: #ff792f;
   --ink: #101c35;
-  --hot: #ff762f;
+  --hot: var(--gold);
   --pad: max(6vw, (100vw - 1220px)/2);
 }
 body {
   color: var(--ink);
-  background: #fffaf5;
+  background: #fffdf5;
 }
 header {
   position: sticky;
@@ -84,7 +83,7 @@ header .btn:before,
   animation: flash 5s infinite;
 }
 .notice {
-  background: #fff0e7;
+  background: #fff6d9;
   font-size: 12px;
 }
 .market,
@@ -156,7 +155,7 @@ header .btn:before,
   gap: 10px;
 }
 .vista small {
-  color: #ffcfad;
+  color: #ffe599;
   font-weight: 600;
   font-size: 16px;
 }
@@ -166,7 +165,7 @@ header .btn:before,
   animation: enter 0.65s;
 }
 .market em {
-  color: #ff9959;
+  color: var(--gold);
   font-style: normal;
 }
 .vista a {
@@ -176,7 +175,7 @@ header .btn:before,
 .vista a:hover,
 .pitch a:hover,
 footer a:hover {
-  color: #ffb276;
+  color: #ffda66;
 }
 .pager {
   position: absolute;
@@ -202,16 +201,16 @@ footer a:hover {
 .finder,
 .blocks > * {
   border: 2px solid transparent;
-  --tone: #ff6419;
+  --tone: var(--gold);
   background:
     linear-gradient(white, white) padding-box,
     conic-gradient(
         from var(--angle),
         var(--tone),
-        #ffcd7a,
+        #ffe58b,
         #fff,
         var(--tone),
-        #ffc297,
+        #ffda4c,
         var(--tone)
       )
       border-box;
@@ -223,12 +222,12 @@ footer a:hover {
   padding: 8px 9px 8px 25px;
   border-radius: 55px;
   color: var(--ink);
-  box-shadow: 0 5px 28px #ee5a2144;
+  box-shadow: 0 5px 28px #fdb40244;
   transition: 0.3s;
 }
 .finder:focus-within {
   transform: scale(1.012);
-  box-shadow: 0 0 24px #ffa95988;
+  box-shadow: 0 0 24px #fdb40288;
 }
 .finder input {
   min-width: 0;
@@ -264,7 +263,7 @@ footer a:hover {
 }
 .zone h2 svg,
 .howsteps svg {
-  color: #ed6924;
+  color: var(--gold);
   width: 32px;
   height: 32px;
 }
@@ -273,10 +272,10 @@ footer a:hover {
   white-space: nowrap;
 }
 .peach {
-  background: #fff0e7;
+  background: #fff6d9;
 }
 .cream {
-  background: #fffaf5;
+  background: #fffdf5;
 }
 .mist {
   background: #f3f6fb;
@@ -375,7 +374,7 @@ dialog input,
   gap: 5px;
 }
 .catalog a:hover {
-  background: #ffeadf;
+  background: #fff3bf;
 }
 .tabs,
 .tools {
@@ -413,14 +412,14 @@ dialog input,
 }
 .tile:hover {
   transform: translateY(-6px);
-  border-color: #ffab80;
+  border-color: #fdb402;
   box-shadow: 0 15px 32px #44230c1a;
 }
 .cover {
   aspect-ratio: 1.52;
   overflow: hidden;
   position: relative;
-  background: #ffe8dc;
+  background: #fff3c7;
 }
 .cover img {
   width: 100%;
@@ -451,7 +450,7 @@ dialog input,
 .cover span {
   left: 12px;
   right: auto;
-  background: #ffbc74;
+  background: var(--gold);
   font-size: 12px;
   font-weight: 650;
   border-radius: 30px;
@@ -465,7 +464,7 @@ dialog input,
   padding: 18px;
 }
 .copy b {
-  color: #ae420e;
+  color: #765600;
   font-size: 13px;
 }
 .copy p {
@@ -479,7 +478,7 @@ dialog input,
 }
 .copy strong {
   display: block;
-  background: #fff1e4;
+  background: #fff6d9;
   font-size: 13px;
   border-radius: 8px;
   padding: 8px;
@@ -530,7 +529,7 @@ dialog input,
   gap: 5%;
 }
 .star {
-  background: #fff0df;
+  background: #fff3c6;
   justify-content: center;
 }
 .star img {
@@ -561,7 +560,7 @@ dialog input,
   color: white;
   background: radial-gradient(
     circle at 76% 48%,
-    #914836 0%,
+    #80651a 0%,
     #192642 26%,
     #101c35 55%
   );
@@ -571,7 +570,7 @@ dialog input,
   max-width: 55%;
 }
 .pitch b {
-  color: #ffad7c;
+  color: #ffd756;
   letter-spacing: 0.15em;
   font-size: 13px;
 }
@@ -585,7 +584,7 @@ dialog input,
   margin: 25px 0;
 }
 .perks svg {
-  color: #ff9959;
+  color: var(--gold);
 }
 .device {
   background: white;
@@ -663,7 +662,7 @@ summary {
 .inside > .grid,
 .inside > .profile {
   padding: clamp(14px, 2vw, 30px);
-  background: #fff0e7;
+  background: #fff6d9;
   border-radius: 24px;
   margin: 26px 0;
 }
@@ -678,7 +677,7 @@ summary {
   white-space: nowrap;
 }
 .letter {
-  background: linear-gradient(115deg, #ffae68, #ff793e);
+  background: linear-gradient(115deg, #ffe47a, #fdb402);
   padding: 40px 0;
 }
 .letter h2 {
@@ -1003,7 +1002,7 @@ footer summary {
   padding: 6px 0;
 }
 .inside > .advert:nth-child(odd) {
-  background: #fff0e7;
+  background: #fff6d9;
 }
 .inside .photo-band {
   background:
