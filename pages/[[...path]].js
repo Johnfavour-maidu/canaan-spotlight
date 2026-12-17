@@ -15,11 +15,11 @@ import {
   GraduationCap,
   LayoutGrid,
   ChevronDown,
-  MessageCircle,
 } from "lucide-react";
-import { phone, chat, email, community } from "../settings.mjs";
+import { phone, chat, community } from "../settings.mjs";
 import { load } from "../server";
 import { Advert, Admin } from "../forms";
+import { Directory, SampleProfile, HomeExtras, DemoAdvert, DemoAdmin, About, Contact, Legal } from "../demo";
 export async function getServerSideProps({ params, res, req, query }) {
   res.setHeader("Cache-Control", "private,no-store");
   const [page = "", id, extra] = params.path || [];
@@ -75,19 +75,6 @@ const icons = [
   GraduationCap,
   LayoutGrid,
 ];
-export function Contacts() {
-  return (
-    <div className="actions">
-      <a className="btn" href={"tel:" + phone}>
-        Call {phone}
-      </a>
-      <a className="btn gold" href={chat}>
-        <MessageCircle />
-        WhatsApp
-      </a>
-    </div>
-  );
-}
 const date = (v) =>
   new Date(v).toLocaleDateString("en-GB", {
     timeZone: "Africa/Lagos",
@@ -202,10 +189,13 @@ export default function Site(props) {
   return (
     <>
       <Head>
-        <title>{routes[page]} | Canaan Spotlight</title>
+        <title>{`${ads.find((a) => a.id === id)?.name || routes[page]} | Canaan Spotlight`}</title>
         <link rel="icon" href="/icon.webp" />
         <link rel="apple-touch-icon" href="/icon.webp" />
       </Head>
+      {!props.enabled && (
+        <div className="notice">Student project demo. No real orders or payments.</div>
+      )}
       <header>
         <div className="wrap row">
           {logo}
@@ -224,7 +214,7 @@ export default function Site(props) {
           </nav>
           <a className="btn" href="/advertise">
             <Megaphone />
-            {props.enabled ? "List Your Business" : "Try a Listing"}
+            {props.enabled ? "List Your Business" : "Preview Your Advert"}
           </a>
           <button
             className="menu"
@@ -269,7 +259,7 @@ export default function Site(props) {
               </a>
               <a className="btn outline" href="/advertise">
                 <Megaphone />
-                {props.enabled ? "Advertise With Us" : "Preview a Listing"}
+                {props.enabled ? "Advertise With Us" : "Preview Your Advert"}
               </a>
             </div>
           </div>
@@ -277,7 +267,7 @@ export default function Site(props) {
       )}
       <main className={"wrap " + (home ? "" : "inside")}>
         {!home && !id && <h1>{routes[page]}</h1>}
-        {(home || (page === "businesses" && !id)) && (
+        {home && (
           <form className="search" action="/businesses">
             <Search />
             <input
@@ -338,127 +328,39 @@ export default function Site(props) {
                 ...ads.filter((a) => a.sample && a.featured),
               ].slice(0, 4),
             )}
-            <section>
-              <h2>How it works</h2>
-              <div className="grid gap-6 md:grid-cols-3">
-                {[
-                  "Search by name or category.",
-                  "Check prices, hours and location.",
-                  "Call or WhatsApp the business.",
-                ].map((t, i) => (
-                  <article key={t}>
-                    <h3>0{i + 1}</h3>
-                    {t}
-                  </article>
-                ))}
-              </div>
-            </section>
+            <HomeExtras />
           </>
         )}
         {page === "businesses" &&
-          (id ? (
-            <Profile a={ads.find((a) => a.id === id)} />
+          (!id ? (
+            <Directory {...props} />
+          ) : ads.find((a) => a.id === id).sample ? (
+            <SampleProfile a={ads.find((a) => a.id === id)} ads={ads} />
           ) : (
-            cards(
-              category || "All Businesses",
-              ads.filter(
-                (a) =>
-                  (!category || a.category === category) &&
-                  [a.name, a.description, a.category, a.location]
-                    .join(" ")
-                    .toLowerCase()
-                    .includes(q.trim().toLowerCase()),
-              ),
-            )
+            <Profile a={ads.find((a) => a.id === id)} />
           ))}
-        {page === "advertise" && <Advert {...props} />}
-        {page === "admin" && <Admin {...props} />}
-        {page === "about" && (
-          <>
-            <p>
-              Canaan Spotlight started with a simple question. How can someone
-              in Canaanland, Ota find a nearby business without searching
-              through group chats? Our directory brings local offers into one
-              place for over 9,000 students and over 1,000 faculty and staff.
-            </p>
-            <h2>Our mission</h2>
-            <p>
-              To connect businesses with the Covenant University community
-              through an affordable and trusted advertising platform that
-              increases their visibility and helps students, faculty and staff
-              easily find the products and services they need.
-            </p>
-            <h2>Our vision</h2>
-            <p>
-              To become the leading campus advertising platform in Nigeria,
-              where every business, big or small, has the opportunity to be seen
-              and to grow.
-            </p>
-            <h2>Our team</h2>
-            <div className="grid gap-6 sm:grid-cols-4">
-              {team.map((m, i) => (
-                <article key={i}>
-                  <img width="112" src={m.photo} alt="" />
-                  <h3>{m.name}</h3>
-                  {m.role} {m.sample && "· Sample"}
-                </article>
-              ))}
-            </div>
-          </>
-        )}
-        {page === "contact" && (
-          <>
-            <p>Canaanland, Ota, Nigeria</p>
-            <Contacts />
-            <p>{email} (coming soon)</p>
-            <a href={community}>Join our community ↗</a>
-            <h2>Frequently asked questions</h2>
-            {[
-              [
-                "How much does an advert cost?",
-                props.enabled
-                  ? "₦1,000 for 30 days. Renew manually by WhatsApp."
-                  : "This demo accepts no payments.",
-              ],
-              [
-                "How do I get listed?",
-                props.enabled
-                  ? "Complete the Advertise form. Our team checks your payment and reviews the advert before publication."
-                  : "Try a local preview from the Advertise page. Public submissions are disabled.",
-              ],
-              ["What can I advertise?", rules],
-              [
-                "How do I report a listing?",
-                "Send its link and your concern to us on WhatsApp.",
-              ],
-            ].map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                {a}
-              </details>
-            ))}
-          </>
-        )}
-        {docs[page] && (
-          <>
-            <b>Draft for review</b>
-            <p>
-              {props.enabled
-                ? docs[page]
-                : page === "terms"
-                  ? "This non-commercial demonstration contains fictional listings. No orders, subscriptions or payments are accepted."
-                  : page === "privacy"
-                    ? "Listing previews stay in your browser. Search terms appear in the URL and may be logged by the hosting provider. WhatsApp handles chats when you follow a WhatsApp link."
-                    : rules}
-            </p>
-            <a href="/contact">Contact us</a>
-          </>
-        )}
+        {page === "advertise" &&
+          (props.enabled ? <Advert {...props} /> : <DemoAdvert {...props} />)}
+        {page === "admin" &&
+          (props.enabled ? <Admin {...props} /> : <DemoAdmin />)}
+        {page === "about" && <About team={team} />}
+        {page === "contact" && <Contact enabled={props.enabled} rules={rules} />}
+        {docs[page] &&
+          (props.enabled ? (
+            <>
+              <b>Draft for review</b>
+              <p>{docs[page]}</p>
+              <a href="/contact">Contact us</a>
+            </>
+          ) : (
+            <Legal page={page} />
+          ))}
       </main>
       <footer>
         <div className="wrap row">
           {logo}
           <a href={community}>Join our community</a>
+          <a href={chat}>WhatsApp {phone}</a>
           {["contact", "privacy", "terms", "rules"].map((k) => (
             <a key={k} href={"/" + k}>
               {routes[k]}
