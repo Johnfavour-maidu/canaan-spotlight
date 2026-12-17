@@ -99,7 +99,10 @@ export function SampleProfile({ a, ads }) {
   const [note, say] = useState(""),
     [open, check] = useState(null);
   useEffect(() => check(openNow()), []);
-  const similar = ads.filter((x) => x.id !== a.id).slice(0, 4);
+  const similar = ads
+    .filter((x) => x.id !== a.id)
+    .sort((x, y) => (y.category === a.category) - (x.category === a.category))
+    .slice(0, 4);
   async function share() {
     try {
       if (navigator.share) await navigator.share({ title: a.name, url: location.href });
@@ -131,12 +134,13 @@ export function SampleProfile({ a, ads }) {
             <li><Clock /> {a.hours}</li>
           </ul>
           <div className="actions">
-            <button disabled>WhatsApp (disabled in demo)</button>
-            <button disabled>Call (disabled in demo)</button>
+            <button disabled>WhatsApp</button>
+            <button disabled>Call</button>
             <button className="gold" onClick={share}>
               <Share2 /> Share
             </button>
           </div>
+          <p>Contact buttons are off for sample listings.</p>
           <strong role="status">{note}</strong>
         </article>
       </div>
@@ -157,7 +161,7 @@ export function HomeExtras() {
           {[
             ["9,000+", "students in the community we want to serve"],
             ["1,000+", "faculty and staff"],
-            ["₦1,000", "proposed price for 30 days"],
+            ["₦1,000", "price for 30 days"],
           ].map(([n, t]) => (
             <article key={n} className="stat">
               <strong>{n}</strong>
@@ -209,7 +213,7 @@ export function DemoAdvert({ settings }) {
   }
   return (
     <>
-      <p>This is a student project demo. Use made-up details. Nothing is sent, saved or charged.</p>
+      <p>See how your advert will look before you list. Nothing is sent or saved.</p>
       <div className="grid gap-4 md:grid-cols-3">
         {["Be easy to find in search and categories", "Show your photo, prices and opening hours", "Let customers reach you by call or WhatsApp"].map((t) => (
           <article key={t}>{t}</article>
@@ -263,14 +267,14 @@ export function DemoAdvert({ settings }) {
               <div className="price">
                 <h3>Monthly listing</h3>
                 <strong>₦1,000</strong>
-                <span>Proposed price for 30 days. No automatic renewal. This demo takes no payments.</span>
+                <span>30 days. No automatic renewal. Online payment is not active yet.</span>
               </div>
             )}
             {step === 3 && (
               <div id="preview">
                 <h3>Your preview is ready</h3>
-                <p>In the full service, an admin would now check your advert and payment before publishing it.</p>
-                <a href="/admin">See the demo admin dashboard</a>
+                <p>Next, look over the payment step.</p>
+                <a className="btn" href="/pay">Continue to payment</a>
               </div>
             )}
             <strong role="alert">{error}</strong>
@@ -312,7 +316,7 @@ export function DemoAdmin() {
   const count = (s) => rows.filter((r) => r.status === s).length;
   return (
     <>
-      <p>Demo dashboard with made-up data. Changes reset when you refresh the page.</p>
+      <p>Dashboard preview with sample data. Changes reset when you refresh the page.</p>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
           ["Pending", count("Pending")],
@@ -409,8 +413,8 @@ export function Contact({ enabled, rules }) {
       <div>
         <h2>Frequently asked questions</h2>
         {[
-          ["How much does an advert cost?", enabled ? "₦1,000 for 30 days. Renew manually by WhatsApp." : "Proposed price: ₦1,000 for 30 days. This demo does not take payments."],
-          ["How do I get listed?", enabled ? "Complete the Advertise form. Our team checks your payment and reviews the advert." : "You can preview an advert on the Advertise page. Public submissions are not open in this demo."],
+          ["How much does an advert cost?", enabled ? "₦1,000 for 30 days. Renew manually by WhatsApp." : "₦1,000 for 30 days. Online payment is not active yet."],
+          ["How do I get listed?", enabled ? "Complete the Advertise form. Our team checks your payment and reviews the advert." : "Preview your advert on the Advertise page, then message us on WhatsApp."],
           ["What can I advertise?", rules],
           ["How do I report a listing?", "Send its link and your concern to us on WhatsApp."],
         ].map(([q, a]) => (
@@ -421,51 +425,5 @@ export function Contact({ enabled, rules }) {
         ))}
       </div>
     </div>
-  );
-}
-
-const legal = {
-  privacy: [
-    ["What this demo collects", "The advert preview stays in your browser and is not sent to us. Search words appear in the web address and may be logged by the hosting provider."],
-    ["WhatsApp", "If you continue to WhatsApp, your message is handled by WhatsApp and reaches our team when you send it."],
-    ["Planned full service", "Business details would be shown on approved listings. Contact details used for payment checks would be kept private."],
-    ["Your choices", "Contact us to ask for correction or deletion of anything you have sent us."],
-  ],
-  terms: [
-    ["Demo status", "This is a student project. Listings are fictional and no orders, subscriptions or payments are accepted."],
-    ["Listing approval", "In the planned service, an admin checks each advert before it appears."],
-    ["Duration and renewal", "A listing would run for 30 days with no automatic renewal."],
-    ["Refunds and disputes", "Rules will be agreed and published before any payment is accepted."],
-  ],
-  rules: [
-    ["Be accurate", "Give correct prices, contact details and opening hours."],
-    ["Use your own photos", "Only upload pictures you have permission to use."],
-    ["Removal and reporting", "Adverts that break these rules may be removed. Report a concern through the Contact page."],
-  ],
-};
-const banned = ["Alcohol", "Tobacco", "Unapproved drugs and medicines", "Weapons", "Gambling", "Adult content", "Exam malpractice", "Scams", "Counterfeit goods", "Anything against university rules"];
-
-export function Legal({ page }) {
-  return (
-    <>
-      <b>Draft for review</b>
-      {legal[page].map(([t, body]) => (
-        <section key={t} className="doc">
-          <h3>{t}</h3>
-          <p>{body}</p>
-        </section>
-      ))}
-      {page === "rules" && (
-        <>
-          <h3>Not allowed</h3>
-          <ul className="banned">
-            {banned.map((b) => (
-              <li key={b}>✕ {b}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      <a href="/contact">Contact us</a>
-    </>
   );
 }
