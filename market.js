@@ -602,20 +602,6 @@ export function Home({ ads, settings: { categories }, enabled }) {
   return (
     <main className="market">
       <Hero ads={ads} categories={categories} />
-      <div className="strip">
-        {[
-          [ads.length, "+", "businesses listed"],
-          [9000, "+", "students in the community"],
-          [1000, "+", "faculty and staff"],
-        ].map(([n, x, t]) => (
-          <div key={t} data-rv>
-            <strong>
-              <Count to={n} suffix={x} />
-            </strong>
-            {t}
-          </div>
-        ))}
-      </div>
       <Categories categories={categories} ads={ads} />
       <Section
         title={filter === "Featured" ? "Featured Businesses" : filter}
@@ -748,7 +734,7 @@ export function Home({ ads, settings: { categories }, enabled }) {
         {star && (
           <div className="device" aria-hidden="true">
             <i />
-            <img src="/logo.webp" alt="" />
+            <img src="/api/asset?n=logo" alt="" />
             <img src={star.photo} alt="" />
             <h3>{star.name}</h3>
             <p>{star.price}</p>
@@ -781,8 +767,7 @@ const wa = (
   </svg>
 );
 export function Footer({ logo }) {
-  const [done, set] = useState(false),
-    [progress, scroll] = useState(0);
+  const [progress, scroll] = useState(0);
   useEffect(() => {
     const update = () =>
       scroll(
@@ -800,7 +785,7 @@ export function Footer({ logo }) {
           <div className="fgrid">
             <div className="fbrand">
               {logo}
-              <p>Helping campus businesses get seen, and helping students find them.</p>
+              <p>Helping campus businesses get seen.</p>
             </div>
             <nav aria-label="Explore">
               <h4>Explore</h4>
@@ -830,29 +815,6 @@ export function Footer({ logo }) {
                   <Call />
                 </a>
               </div>
-              <p>Get campus deals and new listings by email.</p>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  set(true);
-                  e.currentTarget.reset();
-                }}
-              >
-                <input
-                  type="email"
-                  required
-                  aria-label="Newsletter email"
-                  placeholder="Your email address"
-                />
-                <button>
-                  Subscribe <ArrowRight />
-                </button>
-              </form>
-              <small role="status">
-                {done
-                  ? "Thank you. Email sign-up is not active yet, so nothing was saved."
-                  : "We never share your email."}
-              </small>
             </div>
           </div>
           <div className="fbottom">
