@@ -585,49 +585,6 @@ export function DemoAdvert({ settings }) {
           Not sure what is allowed? <a href="/rules">Read the Advertising Rules</a>
         </p>
       </section>
-      <section className="zone cream voices" id="stories">
-        <h2 data-rv>What advertisers say</h2>
-        <p className="lead" data-rv>
-          Business owners across Canaanland on getting seen by students and staff.
-        </p>
-        <div className="voicegrid">
-          {testimonials.map((t, i) => (
-            <figure key={t.name} className="voice" data-rv style={{ "--d": i * 0.1 + "s" }}>
-              <Quote />
-              <blockquote>{t.text}</blockquote>
-              <Stars value={5} />
-              <figcaption>
-                <span className="av">{t.name[0]}</span>
-                <span>
-                  <b>{t.name}</b>
-                  <small>{t.biz}</small>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-      <section className="zone mist review" id="review">
-        <h2 data-rv>How we review adverts</h2>
-        <p className="lead" data-rv>
-          Every advert is checked by a person before it goes live, so shoppers can trust what they see.
-        </p>
-        <ol className="checks">
-          {reviewSteps.map(([Icon, t, body], i) => (
-            <li key={t} data-rv style={{ "--d": i * 0.1 + "s" }}>
-              <span className="ico">
-                <Icon />
-              </span>
-              <small>Step {i + 1}</small>
-              <h3>{t}</h3>
-              <p>{body}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="lead" data-rv>
-          Most adverts are reviewed within one working day. <a href="/rules">Read the Advertising Rules</a>
-        </p>
-      </section>
       <section className="zone mist" id="build">
         <h2 data-rv>Build your advert</h2>
         <ol className="progress">
@@ -735,6 +692,49 @@ export function DemoAdvert({ settings }) {
               </div>
             </div>
           </aside>
+        </div>
+      </section>
+      <section className="zone cream review" id="review">
+        <h2 data-rv>How we review adverts</h2>
+        <p className="lead" data-rv>
+          Every advert is checked by a person before it goes live, so shoppers can trust what they see.
+        </p>
+        <ol className="checks">
+          {reviewSteps.map(([Icon, t, body], i) => (
+            <li key={t} data-rv style={{ "--d": i * 0.1 + "s" }}>
+              <span className="ico">
+                <Icon />
+              </span>
+              <small>Step {i + 1}</small>
+              <h3>{t}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="lead" data-rv>
+          Most adverts are reviewed within one working day. <a href="/rules">Read the Advertising Rules</a>
+        </p>
+      </section>
+      <section className="zone mist voices" id="stories">
+        <h2 data-rv>What advertisers say</h2>
+        <p className="lead" data-rv>
+          Business owners across Canaanland on getting seen by students and staff.
+        </p>
+        <div className="voicegrid">
+          {testimonials.map((t, i) => (
+            <figure key={t.name} className="voice" data-rv style={{ "--d": i * 0.1 + "s" }}>
+              <Quote />
+              <blockquote>{t.text}</blockquote>
+              <Stars value={5} />
+              <figcaption>
+                <span className="av">{t.name[0]}</span>
+                <span>
+                  <b>{t.name}</b>
+                  <small>{t.biz}</small>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
     </>
