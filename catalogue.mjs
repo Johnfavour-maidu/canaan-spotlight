@@ -158,7 +158,7 @@ export const newAds = niches.flatMap(([category, names, services, price], i) =>
         " with flexible booking times.",
       ][j],
     price: "From ₦" + Math.round(price * (1 + j * 0.5)).toLocaleString("en-US"),
-    location: ["Canaanland", "Ota", "Ota"][j],
+    location: "Canaanland",
     hours: "Mon to Sat, 9am to 6pm",
     sample: true,
     featured: false,
