@@ -16,6 +16,8 @@ import {
   GraduationCap,
   LayoutGrid,
   ChevronDown,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { phone, chat, community } from "../settings.mjs";
 import { load } from "../server";
@@ -160,9 +162,19 @@ export default function Site(props) {
   } = props;
   const home = !page,
     [open, set] = useState(false),
+    [dark, setDark] = useState(false),
+    flip = () => {
+      const next = !dark;
+      setDark(next);
+      document.documentElement.dataset.theme = next ? "dark" : "light";
+      try {
+        localStorage.setItem("cs-theme", next ? "dark" : "light");
+      } catch {}
+    },
     full =
       ["businesses", "advertise", "about", "contact"].includes(page) &&
       (!id || ads.find((a) => a.id === id)?.sample);
+  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
   const logo = (
     <a href="/">
       <img className="logo" src="/api/asset?n=logo" alt="Canaan Spotlight" />
@@ -174,6 +186,12 @@ export default function Site(props) {
         <title>{`${ads.find((a) => a.id === id)?.name || routes[page]} | Canaan Spotlight`}</title>
         <link rel="icon" href="/icon.webp" />
         <link rel="apple-touch-icon" href="/icon.webp" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var t=localStorage.getItem("cs-theme");if(t==="dark"||false)document.documentElement.dataset.theme="dark"}catch(e){}',
+          }}
+        />
       </Head>
       <header>
         <div className="wrap row">
@@ -193,8 +211,11 @@ export default function Site(props) {
           </nav>
           <a className="btn" href="/advertise">
             <Megaphone />
-            Advertise With Us
+            Advertise<span className="wide"> With Us</span>
           </a>
+          <button type="button" className="themebtn" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} onClick={flip}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
           <button
             className="menu"
             aria-expanded={open}
