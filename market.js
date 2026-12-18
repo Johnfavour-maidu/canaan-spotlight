@@ -30,8 +30,16 @@ import {
   Users,
   Flame,
   Tag,
+  Sparkles,
+  Award,
+  FileText,
+  ClipboardCheck,
+  Rocket,
+  Wallet,
+  Phone as Call,
 } from "lucide-react";
-import { chat, community, email } from "./settings.mjs";
+import { chat, community, email, phone } from "./settings.mjs";
+import { rating } from "./shared.mjs";
 const business = (id) => "/businesses/" + id;
 const category = (c) => "/businesses?category=" + encodeURIComponent(c);
 function read(key) {
@@ -140,6 +148,47 @@ export function deal(a) {
     ? offers[i]
     : null;
 }
+export function Stars({ value }) {
+  return (
+    <i
+      className="stars"
+      role="img"
+      aria-label={value + " out of 5 stars"}
+      style={{ "--v": (value / 5) * 100 + "%" }}
+    />
+  );
+}
+export function Count({ to, suffix = "" }) {
+  const [n, set] = useState(to),
+    el = useRef();
+  useEffect(() => {
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    )
+      return;
+    set(0);
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now(),
+        tick = (t) => {
+          const k = Math.min(1, (t - t0) / 1400);
+          set(Math.round(to * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+      requestAnimationFrame(tick);
+    });
+    io.observe(el.current);
+    return () => io.disconnect();
+  }, [to]);
+  return (
+    <span ref={el}>
+      {n.toLocaleString("en-US")}
+      {suffix}
+    </span>
+  );
+}
 export function Cards({ list, rail = false }) {
   const saved = useList("saved");
   return (
@@ -163,6 +212,11 @@ export function Cards({ list, rail = false }) {
               <h3>{a.name}</h3>
               <p>{a.description}</p>
               {deal(a) && <strong>{deal(a)} · Ends 31 Jan 2027</strong>}
+              <div className="rate">
+                <Stars value={rating(a).avg} />
+                <mark>{rating(a).avg}</mark>
+                <small>({rating(a).total})</small>
+              </div>
               <div>
                 <MapPin />
                 {a.location}
@@ -277,7 +331,7 @@ function Hero({ ads, categories }) {
       ))}
       <div className="wrap">
         <small>
-          <MapPin /> Covenant University · Canaanland, Ota
+          <MapPin /> Covenant University · Canaanland
         </small>
         <h1 key={i}>
           {slides[i][1]}
@@ -381,8 +435,11 @@ function Categories({ categories, ads }) {
     LayoutGrid,
   ];
   return (
-    <section className="zone peach" id="categories">
-      <h2>Browse by Category</h2>
+    <section className="zone sky" id="categories">
+      <h2 data-rv>Browse by Category</h2>
+      <p className="lead" data-rv>
+        Everything on campus, sorted by what you need.
+      </p>
       <div className="blocks">
         {[...categories.slice(0, 7), "More Categories"].map((c, i) => {
           const Icon = icons[i],
@@ -452,7 +509,7 @@ const faq = [
   ],
   [
     "How can I advertise my business?",
-    "Select Advertise With Us, add your business details and a photo, then review your advert. The demo does not take payments.",
+    "Select Advertise With Us, add your business details and a photo, then review your advert. Online payment is not active yet.",
   ],
   [
     "How do I contact a business?",
@@ -466,7 +523,7 @@ const faq = [
 function Section({ title, list, id, tone = "", rail = false, children }) {
   return (
     <section id={id} className={"zone " + tone}>
-      <div className="row">
+      <div className="row" data-rv>
         <h2>{title}</h2>
         <a href="/businesses">
           View all <ArrowRight />
@@ -474,6 +531,42 @@ function Section({ title, list, id, tone = "", rail = false, children }) {
       </div>
       {children}
       <Cards list={list} rail={rail} />
+    </section>
+  );
+}
+export const shopperSteps = [
+  [Search, "Search", "Type what you need or pick a category."],
+  [Store, "Compare", "Check photos, prices, hours and customer reviews."],
+  [Heart, "Save", "Tap the heart to keep your favourites together."],
+  [MessageCircle, "Connect", "Call or WhatsApp the business directly."],
+];
+export const ownerSteps = [
+  [FileText, "Tell us about you", "Add your business details and photos."],
+  [Wallet, "Pick a package", "Choose Starter, Standard or Premium."],
+  [ClipboardCheck, "We review it", "Our team checks your advert against the rules."],
+  [Rocket, "Go live", "Your listing is online for 30 days."],
+];
+export function HowItWorks({ steps = shopperSteps, title = "How It Works", id, tone = "mist", note }) {
+  return (
+    <section className={"zone " + tone} id={id}>
+      <h2 data-rv>{title}</h2>
+      {note && (
+        <p className="lead" data-rv>
+          {note}
+        </p>
+      )}
+      <ol className="timeline" data-rv="line">
+        {steps.map(([Icon, name, body], i) => (
+          <li key={name} style={{ "--d": i * 0.18 + "s" }}>
+            <span className="node">
+              <Icon />
+            </span>
+            <small>Step 0{i + 1}</small>
+            <h3>{name}</h3>
+            <p>{body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -503,11 +596,26 @@ export function Home({ ads, settings: { categories }, enabled }) {
     "Special Offers": deals,
     Saved: byIds(saved),
   };
-  const star = featured[Math.floor(Date.now() / 604800000) % featured.length];
+  const star = featured[Math.floor(Date.now() / 604800000) % featured.length],
+    stars = star && rating(star);
   const [all, expand] = useState(false);
   return (
     <main className="market">
       <Hero ads={ads} categories={categories} />
+      <div className="strip">
+        {[
+          [ads.length, "+", "businesses listed"],
+          [9000, "+", "students in the community"],
+          [1000, "+", "faculty and staff"],
+        ].map(([n, x, t]) => (
+          <div key={t} data-rv>
+            <strong>
+              <Count to={n} suffix={x} />
+            </strong>
+            {t}
+          </div>
+        ))}
+      </div>
       <Categories categories={categories} ads={ads} />
       <Section
         title={filter === "Featured" ? "Featured Businesses" : filter}
@@ -546,14 +654,40 @@ export function Home({ ads, settings: { categories }, enabled }) {
         )}
       </Section>
       {star && (
-        <section className="zone star">
-          <img src={star.photo} alt="" />
-          <div>
-            <b>★ Business of the Week</b>
+        <section className="zone botw" id="week">
+          <i className="orb one" />
+          <i className="orb two" />
+          <figure data-rv="left">
+            <img src={star.photo} alt={star.name} />
+            <span className="ribbon">
+              <Award /> Business of the Week
+            </span>
+            <figcaption>
+              <Stars value={stars.avg} />
+              <b>{stars.avg}</b>
+              <small>{stars.total} reviews</small>
+            </figcaption>
+          </figure>
+          <div data-rv="right">
+            <span className="eyebrow">
+              <Sparkles /> This week’s spotlight
+            </span>
             <h2>{star.name}</h2>
             <p>{star.description}</p>
+            <ul>
+              <li>
+                <Tag /> {star.category}
+              </li>
+              <li>
+                <MapPin /> {star.location}
+              </li>
+              <li>{star.price}</li>
+            </ul>
             <a className="btn" href={business(star.id)}>
               View Business <ArrowRight />
+            </a>
+            <a className="ghost" href={business(star.id) + "#reviews"}>
+              Read reviews
             </a>
           </div>
         </section>
@@ -582,35 +716,12 @@ export function Home({ ads, settings: { categories }, enabled }) {
           id="deals"
         />
       )}
-      <Section
-        title="Fresh in the Spotlight"
-        id="fresh"
-        tone="cream"
-        list={fresh.slice(0, 4)}
-      />
       {!!byIds(recent).length && (
         <Section title="Recently Viewed" rail list={byIds(recent)} />
       )}
-      <section className="zone mist" id="how">
-        <h2>How It Works</h2>
-        <div className="howsteps">
-          {[
-            [Search, "Discover", "Search for a product or service."],
-            [Store, "Explore", "Compare prices, photos and locations."],
-            [MessageCircle, "Connect", "Reach out to a vendor directly."],
-          ].map(([Icon, title, body], i) => (
-            <div key={title}>
-              <Icon />
-              <h3>
-                0{i + 1} · {title}
-              </h3>
-              <p>{body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <HowItWorks id="how" note="From search to saying hello in four easy steps." />
       <section className="zone pitch">
-        <div>
+        <div data-rv="left">
           <b>FOR BUSINESS OWNERS</b>
           <h2>
             Put your business in the <em>spotlight.</em>
@@ -632,7 +743,7 @@ export function Home({ ads, settings: { categories }, enabled }) {
           <a className="btn" href="/advertise">
             Get Featured <ArrowRight />
           </a>{" "}
-          <a href="#how">See How It Works</a>
+          <a href="/advertise#packages">See Our Packages</a>
         </div>
         {star && (
           <div className="device" aria-hidden="true">
@@ -652,9 +763,9 @@ export function Home({ ads, settings: { categories }, enabled }) {
         )}
       </section>
       <section className="zone mist faq">
-        <h2>Frequently Asked Questions</h2>
+        <h2 data-rv>Frequently Asked Questions</h2>
         {faq.map(([q, a]) => (
-          <details key={q}>
+          <details key={q} data-rv>
             <summary>{q}</summary>
             <p>{a}</p>
           </details>
@@ -664,13 +775,12 @@ export function Home({ ads, settings: { categories }, enabled }) {
     </main>
   );
 }
+const wa = (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 1a11 11 0 0 0-9.6 16.4L1 23l5.8-1.5A11 11 0 1 0 12 1m0 2a9 9 0 1 1-4.9 16.6l-3.3.8.8-3.3A9 9 0 0 1 12 3M8 7q-3 2 0 6t7 4q3-1 2-3l-3-1-1 1q-2-1-3-3l1-1-1-3z" />
+  </svg>
+);
 export function Footer({ logo }) {
-  useEffect(() => {
-    if (innerWidth < 761)
-      document
-        .querySelectorAll(".links details")
-        .forEach((d) => (d.open = false));
-  }, []);
   const [done, set] = useState(false),
     [progress, scroll] = useState(0);
   useEffect(() => {
@@ -685,54 +795,30 @@ export function Footer({ logo }) {
   }, []);
   return (
     <>
-      <div className="letter">
+      <footer className="foot">
         <div className="wrap">
-          <div>
-            <Mail />
-            <h2>Stay in the Spotlight!</h2>
-            <p>Discover new businesses and campus deals in your inbox.</p>
-          </div>
-          <div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                set(true);
-                e.currentTarget.reset();
-              }}
-            >
-              <input
-                type="email"
-                required
-                aria-label="Newsletter email"
-                placeholder="Your email address"
-              />
-              <button>
-                Subscribe <ArrowRight />
-              </button>
-            </form>
-            <small role="status">
-              {done
-                ? "Preview complete. Your email was not saved."
-                : "Newsletter preview only · No email is collected or sent."}
-            </small>
-          </div>
-        </div>
-      </div>
-      <footer>
-        <div className="wrap">
-          <div className="links">
-            <div>
+          <div className="fgrid">
+            <div className="fbrand">
               {logo}
-              <p>
-                Discover businesses around Covenant University, Canaanland and
-                Ota.
-              </p>
-              <a href={"mailto:" + email}>{email}</a>
+              <p>Helping campus businesses get seen, and helping students find them.</p>
+            </div>
+            <nav aria-label="Explore">
+              <h4>Explore</h4>
+              <a href="/">Home</a>
+              <a href="/about">About</a>
+              <a href="/contact#faq">FAQ</a>
+            </nav>
+            <nav aria-label="For business">
+              <h4>For business</h4>
+              <a href="/businesses#categories">Categories</a>
+              <a href="/advertise">Advertise with us</a>
+              <a href="/rules">Advertising rules</a>
+            </nav>
+            <div className="fcontact">
+              <h4>Contact</h4>
               <div className="social">
                 <a aria-label="WhatsApp" href={chat}>
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 1a11 11 0 0 0-9.6 16.4L1 23l5.8-1.5A11 11 0 1 0 12 1m0 2a9 9 0 1 1-4.9 16.6l-3.3.8.8-3.3A9 9 0 0 1 12 3M8 7q-3 2 0 6t7 4q3-1 2-3l-3-1-1 1q-2-1-3-3l1-1-1-3z" />
-                  </svg>
+                  {wa}
                 </a>
                 <a aria-label="WhatsApp community" href={community}>
                   <Users />
@@ -740,44 +826,47 @@ export function Footer({ logo }) {
                 <a aria-label="Email" href={"mailto:" + email}>
                   <Mail />
                 </a>
+                <a aria-label="Call us" href={"tel:" + phone}>
+                  <Call />
+                </a>
               </div>
+              <p>Get campus deals and new listings by email.</p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  set(true);
+                  e.currentTarget.reset();
+                }}
+              >
+                <input
+                  type="email"
+                  required
+                  aria-label="Newsletter email"
+                  placeholder="Your email address"
+                />
+                <button>
+                  Subscribe <ArrowRight />
+                </button>
+              </form>
+              <small role="status">
+                {done
+                  ? "Thank you. Email sign-up is not active yet, so nothing was saved."
+                  : "We never share your email."}
+              </small>
             </div>
-            {Object.entries({
-              Explore: {
-                Home: "/",
-                "All Businesses": "/businesses",
-                Categories: "/#categories",
-                Featured: "/#featured",
-                "Latest Listings": "/#fresh",
-              },
-              "For Businesses": {
-                "Advertise With Us": "/advertise",
-                "Advertising Packages": "/advertise#packages",
-                "How It Works": "/#how",
-                "Advertising Rules": "/rules",
-                "Manage My Advert": chat,
-              },
-              "Help & Support": {
-                "Contact Us": "/contact",
-                FAQs: "/contact#faq",
-                "Report a Listing": "/contact",
-                "Privacy Policy": "/privacy",
-                Terms: "/terms",
-              },
-            }).map(([title, links]) => (
-              <details key={title} open>
-                <summary>{title}</summary>
-                {Object.entries(links).map(([k, v]) => (
-                  <a key={k} href={v}>
-                    {k}
-                  </a>
-                ))}
-              </details>
-            ))}
+          </div>
+          <div className="fbottom">
+            <span>© {new Date().getFullYear()} Canaan Spotlight. All rights reserved.</span>
+            <span>
+              <a href="/terms">Terms</a>
+              <a href="/privacy">Privacy policy</a>
+            </span>
           </div>
           <details className="credits">
-            <summary>Campus photo credits</summary>Resized and cropped from
-            Wikimedia Commons. Each photograph retains its original licence.
+            <summary>Campus photo credits</summary>Independent platform,
+            unaffiliated with Covenant University. Campus photographs were
+            resized and cropped from Wikimedia Commons and keep their
+            original licences.
             {slides.map(([n, a, b, name, author, v]) => (
               <div key={n}>
                 <a
@@ -798,12 +887,16 @@ export function Footer({ logo }) {
               </div>
             ))}
           </details>
-          <div className="end">
-            © {new Date().getFullYear()} Canaan Spotlight. All rights reserved.
-            Independent platform, unaffiliated with Covenant University.
-          </div>
         </div>
       </footer>
+      <a
+        className="wa"
+        href={chat + "?text=" + encodeURIComponent("Hello Canaan Spotlight, I have a question.")}
+        aria-label="Chat with us on WhatsApp"
+      >
+        {wa}
+        <span>Chat with us</span>
+      </a>
       {progress > 15 && (
         <button
           className="up"

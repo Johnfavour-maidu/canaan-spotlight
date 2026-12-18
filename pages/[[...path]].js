@@ -20,14 +20,8 @@ import {
 import { phone, chat, community } from "../settings.mjs";
 import { load } from "../server";
 import { Advert, Admin } from "../forms";
-import {
-  Directory,
-  SampleProfile,
-  DemoAdvert,
-  DemoAdmin,
-  About,
-  Contact,
-} from "../demo";
+import { DemoAdmin } from "../demo";
+import { Directory, SampleProfile, DemoAdvert, About, Contact } from "../premium";
 import { Legal, Payment } from "../extras";
 export async function getServerSideProps({ params, res, req, query }) {
   res.setHeader("Cache-Control", "private,no-store");
@@ -71,7 +65,7 @@ const docs = {
     rules +
     " Provide accurate prices and contact information. Only upload photos you have permission to use. We review each advert and may remove violations. Report concerns via Contact.",
   terms:
-    "Each approved placement costs ₦1,000 for 30 days, with no automatic renewal. Contact us to discuss corrections, refunds or disputes. Confirm the seller, availability and price before paying. Purchases are directly between you and the seller. Demo businesses are fictional.",
+    "Listings start at ₦1,000 for 30 days, with no automatic renewal. Contact us to discuss corrections, refunds or disputes. Confirm the seller, availability and price before paying. Purchases are directly between you and the seller. Example businesses are fictional.",
   privacy:
     "We use your business details and images to display approved listings. Your phone number is public once approved. Email and transfer evidence are used for administration and payment checks. We count views and WhatsApp clicks and use hashed network identifiers for abuse prevention. Vercel and Supabase process site data. Paystack handles card payments and WhatsApp handles chats. Contact us to request access, correction or deletion.",
 };
@@ -157,7 +151,10 @@ export default function Site(props) {
     q,
   } = props;
   const home = !page,
-    [open, set] = useState(false);
+    [open, set] = useState(false),
+    full =
+      ["businesses", "advertise", "about", "contact"].includes(page) &&
+      (!id || ads.find((a) => a.id === id)?.sample);
   const logo = (
     <a href="/">
       <img className="logo" src="/logo.webp" alt="Canaan Spotlight" />
@@ -200,18 +197,10 @@ export default function Site(props) {
           </button>
         </div>
       </header>
-      {!props.enabled && (
-        <div className="notice">
-          Demo site · Fictional listings and offers. Bookings and payments are
-          off.
-        </div>
-      )}
       {home && <Home {...props} />}
-      <main className={home ? "emptyMain" : "wrap inside"}>
-        {!home && !id && (
-          <h1>{page === "advertise" ? "Book Your Advert" : routes[page]}</h1>
-        )}
-        {id && <Tools id={id} />}
+      <main className={home ? "emptyMain" : full ? "market" : "wrap inside"}>
+        {!home && !id && !full && <h1>{routes[page]}</h1>}
+        {id && !full && <Tools id={id} />}
         {page === "businesses" &&
           (!id ? (
             <Directory {...props} />
@@ -225,7 +214,7 @@ export default function Site(props) {
         {page === "admin" &&
           (props.enabled ? <Admin {...props} /> : <DemoAdmin />)}
         {page === "pay" && !props.enabled && <Payment />}
-        {page === "about" && <About team={team} />}
+        {page === "about" && <About />}
         {page === "contact" && (
           <Contact enabled={props.enabled} rules={rules} />
         )}

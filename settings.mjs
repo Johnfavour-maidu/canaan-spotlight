@@ -17,17 +17,7 @@ export const categories = [
 export const seed = {
   categories,
   bank: "",
-  team: ["Ada Nori", "Tobi Ade", "Zina Kalu", "Emeka Obi"].map((name, i) => ({
-    name,
-    role: [
-      "Founder",
-      "Business partnerships",
-      "Community manager",
-      "Advert reviews",
-    ][i],
-    photo: "/avatar" + i + ".svg",
-    sample: true,
-  })),
+  team: [],
 };
 const first = [
   "Bun & Bliss",
@@ -56,7 +46,7 @@ const first = [
   price:
     "From ₦" +
     [2500, 5000, 4000, 3000, 1500, 100, 2000, 8000][i].toLocaleString("en-US"),
-  location: ["Canaanland", "Ota", "Canaanland", "Ota"][i % 4],
+  location: "Canaanland",
   hours: "Mon to Sat, 9am to 6pm",
   phone: "00000000000",
   sample: true,
@@ -123,7 +113,7 @@ const more = [
   photo: first[c]?.photo || first[0].photo,
   description,
   price: "From ₦" + cost.toLocaleString("en-US"),
-  location: i % 2 ? "Ota" : "Canaanland",
+  location: "Canaanland",
   hours: "Mon to Sat, 9am to 6pm",
   phone: "00000000000",
   sample: true,
@@ -143,4 +133,4 @@ export const demos = [
           : "/" + (categories.indexOf(a.category) + 1) + ".webp",
   })),
   ...newAds,
-];
+].map((a) => ({ ...a, stock: a.photo, photo: "/api/store?id=" + a.id }));
