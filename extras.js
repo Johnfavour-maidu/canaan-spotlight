@@ -2,67 +2,58 @@ import { useState, useEffect } from "react";
 import { chat, phone, email } from "./settings.mjs";
 import { plans, naira } from "./shared.mjs";
 
-const methods = ["Card", "Bank transfer", "Pay on contact"];
 
 export function Payment() {
-  const [method, pick] = useState(methods[0]),
-    [note, say] = useState(""),
-    [plan, setPlan] = useState("standard"),
-    chosen = plans.find((p) => p.id === plan);
+  const [plan, setPlan] = useState("standard"),
+    chosen = plans.find((p) => p.id === plan),
+    text = "Hello, I would like to advertise on Canaan Spotlight with the " + chosen.name + " package (" + naira(chosen.price) + " for 30 days). Please send me the bank transfer details.";
   useEffect(() => {
     const p = new URLSearchParams(location.search).get("plan");
     if (plans.some((x) => x.id === p)) setPlan(p);
   }, []);
   return (
-    <>
-      <p>Online payment is not active yet. No money will be taken.</p>
-      <div className="split">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            say("Payment is not available yet. You have not been charged.");
-          }}
-        >
-          <fieldset>
-            <div className="chips">
-              {methods.map((m) => (
-                <label key={m} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <input style={{ width: "auto", minHeight: 0 }} type="radio" name="method" checked={method === m} onChange={() => (pick(m), say(""))} /> {m}
-                </label>
-              ))}
-            </div>
-            {method === "Card" && (
-              <>
-                <label>Card number<input disabled placeholder="0000 0000 0000 0000" /></label>
-                <label>Expiry date<input disabled placeholder="MM / YY" /></label>
-                <label>Security code<input disabled placeholder="CVV" /></label>
-              </>
-            )}
-            {method === "Bank transfer" && <p>Bank account details are not available yet. Please do not send money.</p>}
-            {method === "Pay on contact" && (
-              <p>
-                <a href={chat}>Message us on WhatsApp</a> to ask about listing your business.
-              </p>
-            )}
-            <button>Pay {naira(chosen.price)}</button>
-            <strong role="status">{note}</strong>
-          </fieldset>
-        </form>
-        <article className="price">
-          <h3>Order summary</h3>
-          <p>{chosen.name} package</p>
-          <strong>{naira(chosen.price)}</strong>
-          <span>30 days. No automatic renewal.</span>
-          <div className="chips">
-            {plans.map((p) => (
-              <button type="button" key={p.id} aria-pressed={plan === p.id} onClick={() => (setPlan(p.id), say(""))}>
-                {p.name}
-              </button>
-            ))}
+    <div className="paywrap">
+      <div className="payopts">
+        <section className="payopt">
+          <h3>Pay with bank transfer</h3>
+          <p>Message our representative on WhatsApp and we will send you the account details. Your advert goes live after we confirm your payment.</p>
+          <div className="actions">
+            <a className="btn" href={chat + "?text=" + encodeURIComponent(text)}>
+              Message our representative
+            </a>
+            <a className="btn ghost" href={"tel:" + phone}>
+              Call {phone}
+            </a>
           </div>
-        </article>
+        </section>
+        <section className="payopt soon">
+          <h3>
+            Pay online<span className="soontag">Coming soon</span>
+          </h3>
+          <p>Card and instant online payments are on the way. For now, no money is taken on this website.</p>
+        </section>
+        <section className="payopt">
+          <h3>Not ready to pay yet?</h3>
+          <p>You can go straight to the review page and build your advert without paying. Payment is only needed when you are ready to go live.</p>
+          <a className="btn" href={"/advertise?plan=" + plan + "#build"}>
+            Continue to review
+          </a>
+        </section>
       </div>
-    </>
+      <article className="price">
+        <h3>Order summary</h3>
+        <p>{chosen.name} package</p>
+        <strong>{naira(chosen.price)}</strong>
+        <span>30 days. No automatic renewal.</span>
+        <div className="chips">
+          {plans.map((p) => (
+            <button type="button" key={p.id} aria-pressed={plan === p.id} onClick={() => setPlan(p.id)}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </article>
+    </div>
   );
 }
 

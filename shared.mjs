@@ -45,20 +45,23 @@ export const plans = [
 ];
 export const naira = (n) => "₦" + n.toLocaleString("en-US");
 
-// Team: replace "Name to be added" with each member's real name (with their permission).
-const open = "Name to be added";
 export const team = {
   lead: [
-    "Project Coordinator",
-    "Assistant Project Coordinator",
-    "Finance Officer",
-    "Website and Technical Officer",
-  ].map((role) => ({ name: open, role })),
+    { name: "Ezirim Daniel Chukwuebuka", role: "Project Coordinator" },
+    { name: "Chiekweta Kosiso Angel", role: "Assistant Project Coordinator" },
+    { name: "Edgal Blessing Aduragbemi", role: "Finance Officer" },
+    { name: "John Favour", role: "Website and Technical Officer", photo: "/api/asset?n=john" },
+  ],
   more: [
-    ...Array(3).fill("Sales and Client Relations Officer"),
-    ...Array(2).fill("Content and Social Media Officer"),
-    ...Array(3).fill("Marketing and Publicity Officer"),
-  ].map((role) => ({ name: open, role })),
+    { name: "Mariere Oghenetejiri", role: "Marketing and Publicity Officer" },
+    { name: "Oni Oluwatobi", role: "Marketing and Publicity Officer" },
+    { name: "Bunmi Akinola", role: "Marketing and Publicity Officer" },
+    { name: "Olusoji Peculiar Fikeoluwa", role: "Content and Social Media Officer" },
+    { name: "Oreoluwa Deborah Oguntade", role: "Content and Social Media Officer" },
+    { name: "Ndikom Ngozi Eniola", role: "Sales and Client Relations Officer" },
+    { name: "Ogunrinde Samuel", role: "Sales and Client Relations Officer" },
+    { name: "Oginni Feyikemi Olamide", role: "Sales and Client Relations Officer" },
+  ],
 };
 
 const hash = (s) => {

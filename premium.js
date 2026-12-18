@@ -48,9 +48,9 @@ function openNow() {
     hour = now.getUTCHours();
   return day > 0 && hour >= 9 && hour < 18;
 }
-export function PageHero({ eyebrow, title, lead, children, tall }) {
+export function PageHero({ eyebrow, title, lead, children, tall, compact }) {
   return (
-    <section className={"pghero" + (tall ? " tall" : "")}>
+    <section className={"pghero" + (tall ? " tall" : "") + (compact ? " compact" : "")}>
       <i className="orb one" />
       <i className="orb two" />
       <div className="wrap">
@@ -78,8 +78,16 @@ export function Directory({ ads, settings, q, category }) {
     [f, setF] = useState(fresh),
     [show, more] = useState(30),
     [panel, toggle] = useState(false),
-    [open, check] = useState(false);
+    [open, check] = useState(false),
+    bar = useRef(null);
   useEffect(() => check(openNow()), []);
+  useEffect(() => {
+    const away = (e) => bar.current && !bar.current.contains(e.target) && toggle(false),
+      esc = (e) => e.key === "Escape" && toggle(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => (document.removeEventListener("mousedown", away), document.removeEventListener("keydown", esc));
+  }, []);
   useEffect(() => more(30), [text, cat, f]);
   const base = useMemo(() => (ads.every((a) => a.sample) ? [...ads].reverse() : ads), [ads]);
   const rated = useMemo(() => new Map(ads.map((a) => [a.id, rating(a)])), [ads]);
@@ -117,6 +125,7 @@ export function Directory({ ads, settings, q, category }) {
       >
         <form
           className="finder"
+          id="categories"
           action="/businesses"
           onSubmit={(e) => {
             e.preventDefault();
@@ -159,16 +168,9 @@ export function Directory({ ads, settings, q, category }) {
         </div>
       </PageHero>
       <section className="zone cream results" id="results">
-        <div className="chips category-scroll" id="categories">
-          {["", ...settings.categories].map((c) => (
-            <button type="button" key={c} aria-pressed={cat === c} onClick={() => pick(c)}>
-              {c || "All"}
-            </button>
-          ))}
-        </div>
-        <div className="fbar">
+        <div className="fbar" ref={bar}>
           <button type="button" className="ftoggle" aria-expanded={panel} onClick={() => toggle(!panel)}>
-            <SlidersHorizontal /> Filter by{active ? " (" + active + ")" : ""}
+            <SlidersHorizontal /> Filter by{active ? " (" + active + ")" : ""} <ChevronDown />
           </button>
           <div className={"filters" + (panel ? " open" : "")} role="group" aria-label="Filter by">
             <label>
@@ -299,7 +301,7 @@ export function SampleProfile({ a, ads }) {
         <div className="pfgrid">
           <div className="gal" data-rv="left">
             <button type="button" className="main" aria-label="Open photo gallery" onClick={() => box.current.showModal()}>
-              <img src={pics[pic].src} alt={a.name + " " + pics[pic].label.toLowerCase()} />
+              <img src={pics[pic].src} alt={a.name + " " + pics[pic].label.toLowerCase()} decoding="async" fetchPriority="high" />
               <span>
                 <Images /> {pic + 1} / {pics.length} · {pics[pic].label}
               </span>
@@ -359,7 +361,7 @@ export function SampleProfile({ a, ads }) {
           <button type="button" className="x" aria-label="Close" onClick={() => box.current.close()}>
             <X />
           </button>
-          <img src={pics[pic].src} alt={a.name + " " + pics[pic].label.toLowerCase()} />
+          <img src={pics[pic].src} alt={a.name + " " + pics[pic].label.toLowerCase()} decoding="async" fetchPriority="high" />
           <div>
             <button type="button" aria-label="Previous photo" onClick={() => step(-1)}>
               <ChevronLeft />
@@ -448,6 +450,10 @@ export function DemoAdvert({ settings }) {
     [d, set] = useState({ name: "", category: settings.categories[0], description: "", location: "Canaanland", price: "", hours: "", photo: "" });
   const input = (k) => ({ name: k, value: d[k], onChange: (e) => set({ ...d, [k]: e.target.value }) });
   const picked = plans.find((p) => p.id === plan);
+  useEffect(() => {
+    const p = new URLSearchParams(location.search).get("plan");
+    if (plans.some((x) => x.id === p)) choose(p);
+  }, []);
   function next(e) {
     e.preventDefault();
     if (step === 0 && ["name", "description", "location"].some((k) => !d[k].trim()))
@@ -469,13 +475,6 @@ export function DemoAdvert({ settings }) {
               Put Your Business in the <em>Spotlight</em>
             </h1>
             <p>Reach thousands of students and staff in Canaanland, right when they are looking for what you sell.</p>
-            <ul className="pills">
-              {["9,000+ students nearby", "Found by category and search", "Customers contact you directly"].map((t) => (
-                <li key={t}>
-                  <Check /> {t}
-                </li>
-              ))}
-            </ul>
             <div className="actions">
               <a className="btn" href="#packages">
                 See Our Packages <ArrowRight />
@@ -504,9 +503,6 @@ export function DemoAdvert({ settings }) {
       </section>
       <section className="zone cream plans" id="packages">
         <h2 data-rv>Choose your package</h2>
-        <p className="lead" data-rv>
-          Simple prices for 30 days. No automatic renewal.
-        </p>
         <div className="planrow">
           {plans.map((p, i) => (
             <article key={p.id} className={"plan" + (p.popular ? " pop" : "") + (plan === p.id ? " on" : "")} data-rv style={{ "--d": i * 0.12 + "s" }}>
@@ -524,15 +520,9 @@ export function DemoAdvert({ settings }) {
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                onClick={() => {
-                  choose(p.id);
-                  document.getElementById("build").scrollIntoView({ behavior: "smooth" });
-                }}
-              >
+              <a className="planbtn" href={"/pay?plan=" + p.id}>
                 Choose {p.name}
-              </button>
+              </a>
             </article>
           ))}
         </div>
@@ -620,7 +610,7 @@ export function DemoAdvert({ settings }) {
                     {picked.name} package · {naira(picked.price)} for 30 days. Next, look over the payment step.
                   </p>
                   <a className="btn" href={"/pay?plan=" + plan}>
-                    Continue to payment
+                    Continue to payment options
                   </a>
                 </div>
               )}
@@ -658,9 +648,7 @@ export function About() {
   const shots = ["sample0", "local-9-0", "sample3", "local-6-1"];
   const card = (m, i) => (
     <article key={m.role + i} className="member" style={{ "--d": (i % 4) * 0.1 + "s" }} data-rv>
-      <span className="face">
-        <Users />
-      </span>
+      <span className="face">{m.photo ? <img src={m.photo} alt={m.name} /> : <Users />}</span>
       <h3>{m.name}</h3>
       <small>{m.role}</small>
     </article>
@@ -791,8 +779,8 @@ export function Contact({ enabled, rules }) {
   ];
   return (
     <>
-      <PageHero tall eyebrow="CONTACT US" title="Let’s talk" lead="Questions, ideas or a listing to report? WhatsApp is the fastest way to reach us." />
-      <section className="zone cream">
+      <PageHero compact eyebrow="CONTACT US" title="Let’s talk" lead="Questions, ideas or a listing to report? WhatsApp is the fastest way to reach us." />
+      <section className="zone cream reachzone">
         <div className="reach">
           {[
             [MessageCircle, "WhatsApp", "Chat with us now", chat, "main"],

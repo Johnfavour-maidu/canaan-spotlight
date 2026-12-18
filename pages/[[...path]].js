@@ -24,7 +24,6 @@ import { DemoAdmin } from "../demo";
 import { Directory, SampleProfile, DemoAdvert, About, Contact } from "../premium";
 import { Legal, Payment } from "../extras";
 export async function getServerSideProps({ params, res, req, query }) {
-  res.setHeader("Cache-Control", "private,no-store");
   const [page = "", id, extra] = params.path || [];
   if (
     extra ||
@@ -35,6 +34,15 @@ export async function getServerSideProps({ params, res, req, query }) {
     return { notFound: true };
   const data = await load(page, req);
   if (id && !data.ads.some((a) => a.id === id)) return { notFound: true };
+  const shared = ["", "businesses", "about", "advertise", "contact"].includes(page) && data.ads.every((a) => a.sample);
+  res.setHeader(
+    "Cache-Control",
+    shared ? "public, s-maxage=300, stale-while-revalidate=86400" : "private,no-store",
+  );
+  if (id && shared) {
+    const me = data.ads.find((a) => a.id === id);
+    data.ads = [me, ...data.ads.filter((a) => a.id !== id && a.category === me.category), ...data.ads.filter((a) => a.id !== id && a.category !== me.category)].slice(0, 12);
+  }
   return {
     props: {
       ...data,
@@ -157,7 +165,7 @@ export default function Site(props) {
       (!id || ads.find((a) => a.id === id)?.sample);
   const logo = (
     <a href="/">
-      <img className="logo" src="/logo.webp" alt="Canaan Spotlight" />
+      <img className="logo" src="/api/asset?n=logo" alt="Canaan Spotlight" />
     </a>
   );
   return (
