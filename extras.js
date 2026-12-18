@@ -1,11 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { chat, phone, email } from "./settings.mjs";
+import { plans, naira } from "./shared.mjs";
 
 const methods = ["Card", "Bank transfer", "Pay on contact"];
 
 export function Payment() {
   const [method, pick] = useState(methods[0]),
-    [note, say] = useState("");
+    [note, say] = useState(""),
+    [plan, setPlan] = useState("standard"),
+    chosen = plans.find((p) => p.id === plan);
+  useEffect(() => {
+    const p = new URLSearchParams(location.search).get("plan");
+    if (plans.some((x) => x.id === p)) setPlan(p);
+  }, []);
   return (
     <>
       <p>Online payment is not active yet. No money will be taken.</p>
@@ -37,15 +44,22 @@ export function Payment() {
                 <a href={chat}>Message us on WhatsApp</a> to ask about listing your business.
               </p>
             )}
-            <button>Pay ₦1,000</button>
+            <button>Pay {naira(chosen.price)}</button>
             <strong role="status">{note}</strong>
           </fieldset>
         </form>
         <article className="price">
           <h3>Order summary</h3>
-          <p>Monthly business listing</p>
-          <strong>₦1,000</strong>
+          <p>{chosen.name} package</p>
+          <strong>{naira(chosen.price)}</strong>
           <span>30 days. No automatic renewal.</span>
+          <div className="chips">
+            {plans.map((p) => (
+              <button type="button" key={p.id} aria-pressed={plan === p.id} onClick={() => (setPlan(p.id), say(""))}>
+                {p.name}
+              </button>
+            ))}
+          </div>
         </article>
       </div>
     </>
@@ -54,7 +68,7 @@ export function Payment() {
 
 const legal = {
   privacy: [
-    ["Who we are", "Canaan Spotlight is an independent campus advertising platform for the community in Canaanland, Ota, Nigeria. This policy explains what happens to information when you use this website."],
+    ["Who we are", "Canaan Spotlight is an independent campus advertising platform for the community in Canaanland, Nigeria. This policy explains what happens to information when you use this website."],
     ["Advert previews", "Details and photos you enter in the advert preview stay in your browser. They are not sent to us or saved, and they disappear when you leave or refresh the page."],
     ["Messages", "The contact form opens WhatsApp with your name and message. We receive them only if you send them, and WhatsApp handles them under its own privacy policy. We use what you send to reply to you and to deal with your request."],
     ["Technical information", "Our hosting provider, Vercel, may record technical information such as your IP address, browser type, the pages you request and words you search for, to run and protect the site."],
@@ -65,8 +79,8 @@ const legal = {
   ],
   terms: [
     ["Using this site", "By using Canaan Spotlight you agree to these terms. The platform is independent and is not run or endorsed by Covenant University."],
-    ["Demo listings", "Listings in demo mode are fictional examples. Their prices and details are not offers, and their contact buttons are switched off."],
-    ["Fees and duration", "A listing costs ₦1,000 for 30 days and does not renew automatically. Online payment is not active yet, so this website takes no money."],
+    ["Example listings", "Some listings are fictional examples. Their prices and details are not offers, and their contact buttons are switched off."],
+    ["Fees and duration", "Listings start at ₦1,000 for 30 days, depending on the package, and do not renew automatically. Online payment is not active yet, so this website takes no money."],
     ["Approval", "We check each advert before it appears. We may refuse or remove an advert that breaks the advertising rules."],
     ["Refunds", "This website takes no payments at present. Refund terms will be published here before online payment starts."],
     ["Dealing with businesses", "Any purchase is between you and the business. Confirm the price, availability and seller before you pay. We do not guarantee their goods or services."],
