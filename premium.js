@@ -27,6 +27,10 @@ import {
   Store,
   Heart,
   Lightbulb,
+  Quote,
+  ClipboardCheck,
+  Camera,
+  CalendarClock,
 } from "lucide-react";
 import { Cards, deal, Stars, Count, HowItWorks, shopperSteps, ownerSteps, Tools } from "./market";
 import { phone, chat, community, email, demos } from "./settings.mjs";
@@ -42,6 +46,12 @@ import {
 } from "./shared.mjs";
 
 const ask = (text) => chat + "?text=" + encodeURIComponent(text);
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+function week(text) {
+  const m = /^(?:Mon(?:day)? to Sat(?:urday)?,?\s*)?(.+)$/i.exec(String(text || "")),
+    t = (m && m[1]) || "9am to 6pm";
+  return days.map((d, i) => [d, i === 6 ? "Closed" : t]);
+}
 function openNow() {
   const now = new Date(Date.now() + 3600000),
     day = now.getUTCDay(),
@@ -254,12 +264,14 @@ export function SampleProfile({ a, ads }) {
   const [open, check] = useState(null),
     [mine, setMine] = useState([]),
     [pic, setPic] = useState(0),
+    [today, setToday] = useState(-1),
     [form, setForm] = useState({ name: "", stars: 0, text: "" }),
     [err, warn] = useState(""),
     [thanks, say] = useState(false),
     box = useRef();
   useEffect(() => {
     check(openNow());
+    setToday((new Date(Date.now() + 3600000).getUTCDay() + 6) % 7);
     try {
       setMine(JSON.parse(localStorage.getItem("cs-rev-" + a.id)) || []);
     } catch {}
@@ -357,6 +369,37 @@ export function SampleProfile({ a, ads }) {
             <small className="note">Contact buttons are switched off for example listings.</small>
           </article>
         </div>
+        <div className="pfmore">
+          <section className="hoursbox" data-rv>
+            <h2>
+              <CalendarClock /> Opening hours
+            </h2>
+            <table>
+              <tbody>
+                {week(a.hours).map(([day, t], i) => (
+                  <tr key={day} className={today === i ? "today" : ""}>
+                    <th scope="row">{day}</th>
+                    <td>{t}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <small className="note">Hours are set by the business and may change on public holidays.</small>
+          </section>
+          <section className="gallerybox" data-rv="right">
+            <h2>
+              <Camera /> Photo gallery
+            </h2>
+            <div className="gridpics">
+              {pics.map((p, i) => (
+                <button type="button" key={p.src} aria-label={"Open " + p.label} onClick={() => { setPic(i); box.current.showModal(); }}>
+                  <img src={p.src} alt="" loading="lazy" />
+                  <span>{p.label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
         <dialog ref={box} className="lightbox" aria-label="Photo gallery" onClick={(e) => e.target === box.current && box.current.close()}>
           <button type="button" className="x" aria-label="Close" onClick={() => box.current.close()}>
             <X />
@@ -443,6 +486,18 @@ export function SampleProfile({ a, ads }) {
 }
 
 const stepNames = ["Business", "Photo", "Package", "Review"];
+const testimonials = [
+  { name: "Adaeze N.", biz: "Bun & Bliss", text: "Three days after my advert went up, hostel orders doubled. Students now say they found me on Canaan Spotlight." },
+  { name: "Tunde A.", biz: "Pulse Gadgets", text: "The Standard package paid for itself in one week. My WhatsApp enquiries are steadier than any group chat post I used to make." },
+  { name: "Grace O.", biz: "Glow & Coils", text: "I like that my page looks professional with real reviews. New clients book braiding appointments straight from the listing." },
+  { name: "Ifeanyi U.", biz: "InkNest", text: "Printing is busy near deadlines, and now people find me first. The team replied quickly and fixed my photo for free." },
+];
+const reviewSteps = [
+  [ClipboardCheck, "Details check", "We confirm your business name, category, price and contact details are clear and accurate."],
+  [ShieldCheck, "Rules check", "We make sure the advert follows our Advertising Rules, with no banned items or misleading claims."],
+  [Camera, "Photo check", "Photos must be yours, sharp and honest about what you sell. We may ask you to swap a photo."],
+  [BadgeCheck, "Approved and live", "Once approved, your advert goes live for 30 days with a Reviewed badge shoppers can trust."],
+];
 export function DemoAdvert({ settings }) {
   const [step, go] = useState(0),
     [plan, choose] = useState("standard"),
@@ -528,6 +583,49 @@ export function DemoAdvert({ settings }) {
         </div>
         <p className="lead" data-rv>
           Not sure what is allowed? <a href="/rules">Read the Advertising Rules</a>
+        </p>
+      </section>
+      <section className="zone cream voices" id="stories">
+        <h2 data-rv>What advertisers say</h2>
+        <p className="lead" data-rv>
+          Business owners across Canaanland on getting seen by students and staff.
+        </p>
+        <div className="voicegrid">
+          {testimonials.map((t, i) => (
+            <figure key={t.name} className="voice" data-rv style={{ "--d": i * 0.1 + "s" }}>
+              <Quote />
+              <blockquote>{t.text}</blockquote>
+              <Stars value={5} />
+              <figcaption>
+                <span className="av">{t.name[0]}</span>
+                <span>
+                  <b>{t.name}</b>
+                  <small>{t.biz}</small>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section className="zone mist review" id="review">
+        <h2 data-rv>How we review adverts</h2>
+        <p className="lead" data-rv>
+          Every advert is checked by a person before it goes live, so shoppers can trust what they see.
+        </p>
+        <ol className="checks">
+          {reviewSteps.map(([Icon, t, body], i) => (
+            <li key={t} data-rv style={{ "--d": i * 0.1 + "s" }}>
+              <span className="ico">
+                <Icon />
+              </span>
+              <small>Step {i + 1}</small>
+              <h3>{t}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="lead" data-rv>
+          Most adverts are reviewed within one working day. <a href="/rules">Read the Advertising Rules</a>
         </p>
       </section>
       <section className="zone mist" id="build">
@@ -644,8 +742,7 @@ export function DemoAdvert({ settings }) {
 }
 
 export function About() {
-  const [all, expand] = useState(false);
-  const shots = ["sample0", "local-9-0", "sample3", "local-6-1"];
+    const shots = ["sample0", "local-9-0", "sample3", "local-6-1"];
   const card = (m, i) => (
     <article key={m.role + i} className="member" style={{ "--d": (i % 4) * 0.1 + "s" }} data-rv>
       <span className="face">{m.photo ? <img src={m.photo} alt={m.name} /> : <Users />}</span>
@@ -742,13 +839,7 @@ export function About() {
         <p className="lead" data-rv>
           Twelve students building a better way for campus to discover local businesses.
         </p>
-        <div className="teamgrid">{team.lead.map(card)}</div>
-        {all && <div className="teamgrid more">{team.more.map((m, i) => card(m, i + 4))}</div>}
-        <p className="center">
-          <button type="button" className="outline" aria-expanded={all} onClick={() => expand(!all)}>
-            {all ? "Show fewer" : "View the whole team"} <ChevronDown className={all ? "flip" : ""} />
-          </button>
-        </p>
+        <div className="teamgrid">{[...team.lead, ...team.more].map(card)}</div>
       </section>
       <section className="zone cta">
         <h2 data-rv>Be part of the Canaan Spotlight community</h2>
