@@ -702,9 +702,6 @@ export function Home({ ads, settings: { categories }, enabled }) {
           id="deals"
         />
       )}
-      {!!byIds(recent).length && (
-        <Section title="Recently Viewed" rail list={byIds(recent)} />
-      )}
       <HowItWorks id="how" note="From search to saying hello in four easy steps." />
       <section className="zone pitch">
         <div data-rv="left">
@@ -761,6 +758,12 @@ export function Home({ ads, settings: { categories }, enabled }) {
     </main>
   );
 }
+const socials = [
+  ["Instagram", <svg key="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" /></svg>],
+  ["Facebook", <svg key="f" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8V6.5c0-.7.3-1 1.100-1H17V2h-2.800C11.400 2 10 3.700 10 6.200V8H7.500v3.500H10V22h4v-10.500h2.700L17 8z" /></svg>],
+  ["TikTok", <svg key="t" viewBox="0 0 24 24" fill="currentColor"><path d="M16.600 2h-3.200v13.200a2.800 2.800 0 1 1-2.800-2.800c.3 0 .6 0 .8.100V9.200a6 6 0 1 0 5.200 5.900V8.800a7.300 7.300 0 0 0 4.200 1.300V6.900A4.300 4.300 0 0 1 16.600 2z" /></svg>],
+  ["X", <svg key="x" viewBox="0 0 24 24" fill="currentColor"><path d="M17.800 3h3.100l-6.800 7.700L22 21h-6.200l-4.900-6.300L5.300 21H2.200l7.300-8.300L2 3h6.400l4.400 5.800zm-1.100 16.200h1.700L7.400 4.700H5.600z" /></svg>],
+];
 const wa = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M12 1a11 11 0 0 0-9.6 16.4L1 23l5.8-1.5A11 11 0 1 0 12 1m0 2a9 9 0 1 1-4.9 16.6l-3.3.8.8-3.3A9 9 0 0 1 12 3M8 7q-3 2 0 6t7 4q3-1 2-3l-3-1-1 1q-2-1-3-3l1-1-1-3z" />
@@ -814,6 +817,11 @@ export function Footer({ logo }) {
                 <a aria-label="Call us" href={"tel:" + phone}>
                   <Call />
                 </a>
+                {socials.map(([name, icon]) => (
+                  <span key={name} className="soc" role="img" aria-label={name}>
+                    {icon}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
